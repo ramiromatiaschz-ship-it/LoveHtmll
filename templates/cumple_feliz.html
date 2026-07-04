@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cumple Feliz</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#89f7fe,#66a6ff);
+font-family:system-ui;
+}
+
+.card{
+width:320px;
+padding:30px;
+background:white;
+border-radius:20px;
+text-align:center;
+animation:pop 2s infinite;
+}
+
+@keyframes pop{
+0%,100%{transform:scale(1)}
+50%{transform:scale(1.05)}
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:10px;
+background:#4a90e2;
+color:white;
+cursor:pointer;
+}
+
+.msg{display:none;margin-top:10px}
+</style>
+</head>
+
+<body>
+<div class="card">
+<h2>🎂 Cumple</h2>
+<button onclick="document.querySelector('.msg').style.display='block'">Ver sorpresa</button>
+<div class="msg">Hoy es un día importante, no lo olvides.</div>
+</div>
+</body>
+</html>

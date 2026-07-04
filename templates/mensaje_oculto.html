@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mensaje Encriptado</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#0a0a0a;
+color:#00ffcc;
+font-family:monospace;
+}
+
+.card{
+width:340px;
+padding:25px;
+border:1px solid #00ffcc;
+text-align:center;
+box-shadow:0 0 20px #00ffcc;
+}
+
+.msg{display:none;margin-top:10px}
+button{
+background:none;
+border:1px solid #00ffcc;
+color:#00ffcc;
+padding:10px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h3>0101 ENCODED</h3>
+<button onclick="document.querySelector('.msg').style.display='block'">Decodificar</button>
+<div class="msg">LOVE</div>
+</div>
+
+</body>
+</html>

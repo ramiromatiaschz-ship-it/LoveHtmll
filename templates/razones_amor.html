@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Razones</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#fff0f3;
+font-family:system-ui;
+}
+
+.card{
+width:320px;
+padding:25px;
+background:white;
+border-radius:20px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
+
+button{
+padding:10px;
+border:none;
+background:#ff4d6d;
+color:white;
+cursor:pointer;
+}
+.msg{display:none;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>💖 Razones</h2>
+<button onclick="document.querySelector('.msg').style.display='block'">Ver</button>
+<div class="msg">Hay más razones de las que se pueden escribir.</div>
+</div>
+
+</body>
+</html>

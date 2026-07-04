@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuenta Regresiva</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#111;
+color:white;
+font-family:system-ui;
+}
+
+.card{
+width:320px;
+padding:25px;
+border:1px solid white;
+text-align:center;
+}
+
+.msg{display:none;margin-top:10px}
+button{
+padding:10px;
+border:none;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>⏳ Countdown</h2>
+<button onclick="document.querySelector('.msg').style.display='block'">Iniciar</button>
+<div class="msg">El momento está cerca...</div>
+</div>
+
+</body>
+</html>

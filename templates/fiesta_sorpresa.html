@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiesta</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(45deg,#ff9a9e,#fad0c4);
+font-family:system-ui;
+}
+
+.card{
+width:320px;
+padding:25px;
+background:white;
+border-radius:20px;
+text-align:center;
+animation:shake 2s infinite;
+}
+
+@keyframes shake{
+0%,100%{transform:rotate(0)}
+50%{transform:rotate(2deg)}
+}
+
+button{
+padding:10px;
+border:none;
+background:#ff4d4d;
+color:white;
+cursor:pointer;
+}
+.msg{display:none;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>🎉 Fiesta</h2>
+<button onclick="document.querySelector('.msg').style.display='block'">Abrir</button>
+<div class="msg">La sorpresa ya empezó.</div>
+</div>
+
+</body>
+</html>

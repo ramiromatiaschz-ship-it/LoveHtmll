@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logro Desbloqueado</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+height:100vh;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle at top,#111,#000);
+font-family:Inter;
+color:white;
+}
+
+/* fondo partículas */
+.particle{
+position:absolute;
+width:6px;
+height:6px;
+background:gold;
+border-radius:50%;
+opacity:.5;
+animation:fall linear infinite;
+}
+
+@keyframes fall{
+0%{transform:translateY(-10vh);opacity:0}
+20%{opacity:1}
+100%{transform:translateY(110vh);opacity:0}
+}
+
+/* contenedor principal */
+.container{
+width:420px;
+height:260px;
+position:relative;
+}
+
+/* popup estilo minecraft */
+.achievement{
+position:absolute;
+top:20px;
+left:-500px;
+width:380px;
+background:linear-gradient(90deg,#2c2c2c,#1a1a1a);
+border-left:6px solid gold;
+border-radius:10px;
+padding:18px;
+box-shadow:0 10px 40px rgba(0,0,0,.6);
+display:flex;
+gap:15px;
+align-items:center;
+transition:1s cubic-bezier(.2,.9,.2,1);
+}
+
+.achievement.show{
+left:20px;
+}
+
+/* icono */
+.icon{
+width:50px;
+height:50px;
+background:gold;
+border-radius:8px;
+display:flex;
+justify-content:center;
+align-items:center;
+font-weight:700;
+color:black;
+animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+0%,100%{transform:scale(1)}
+50%{transform:scale(1.15)}
+}
+
+/* textos */
+.text{
+display:flex;
+flex-direction:column;
+}
+
+.title{
+font-weight:700;
+font-size:14px;
+color:gold;
+}
+
+.desc{
+font-size:13px;
+opacity:.8;
+margin-top:4px;
+}
+
+/* botón central */
+.btn{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+padding:14px 22px;
+border:none;
+border-radius:999px;
+background:gold;
+cursor:pointer;
+font-weight:700;
+transition:.2s;
+}
+
+.btn:active{
+transform:translateX(-50%) scale(.92);
+}
+
+/* xp orbs */
+.xp{
+position:absolute;
+width:10px;
+height:10px;
+border-radius:50%;
+background:gold;
+box-shadow:0 0 10px gold;
+animation:xpFly 1s ease-out forwards;
+}
+
+@keyframes xpFly{
+0%{transform:translate(0,0);opacity:1}
+100%{transform:translate(var(--x),var(--y));opacity:0}
+}
+
+/* glow general */
+.glow{
+position:absolute;
+width:500px;
+height:500px;
+background:radial-gradient(circle,rgba(255,215,0,.1),transparent);
+animation:rotate 10s linear infinite;
+}
+
+@keyframes rotate{
+from{transform:rotate(0deg)}
+to{transform:rotate(360deg)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow"></div>
+
+<div class="container">
+
+<div class="achievement" id="ach">
+<div class="icon">🏆</div>
+
+<div class="text">
+<div class="title">Logro desbloqueado</div>
+<div class="desc">Conexión especial establecida</div>
+<div class="desc">no es casualidad que estés acá</div>
+</div>
+</div>
+
+<button class="btn" onclick="unlock()">Desbloquear logro</button>
+
+</div>
+
+<script>
+
+/* partículas fondo */
+for(let i=0;i<40;i++){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=(3+Math.random()*5)+"s";
+  document.body.appendChild(p);
+}
+
+/* animación principal */
+function unlock(){
+
+  const ach=document.getElementById("ach");
+  ach.classList.add("show");
+
+  /* XP explosion */
+  for(let i=0;i<25;i++){
+    const xp=document.createElement("div");
+    xp.className="xp";
+
+    const angle=Math.random()*Math.PI*2;
+    const dist=80+Math.random()*140;
+
+    xp.style.setProperty("--x",Math.cos(angle)*dist+"px");
+    xp.style.setProperty("--y",Math.sin(angle)*dist+"px");
+
+    xp.style.left="50%";
+    xp.style.top="50%";
+
+    document.body.appendChild(xp);
+
+    setTimeout(()=>xp.remove(),1000);
+  }
+
+  /* efecto segundo popup */
+  setTimeout(()=>{
+    const extra=document.createElement("div");
+    extra.style.position="absolute";
+    extra.style.bottom="80px";
+    extra.style.textAlign="center";
+    extra.style.width="100%";
+    extra.style.fontSize="14px";
+    extra.innerHTML=" A veces los logros no son del juego, son de la vida";
+    document.body.appendChild(extra);
+  },900);
+
+}
+
+/* micro animaciones ambientales */
+setInterval(()=>{
+  const spark=document.createElement("div");
+  spark.className="xp";
+  spark.style.left=Math.random()*100+"vw";
+  spark.style.top=Math.random()*100+"vh";
+  document.body.appendChild(spark);
+  setTimeout(()=>spark.remove(),1200);
+},600);
+
+</script>
+
+</body>
+</html>

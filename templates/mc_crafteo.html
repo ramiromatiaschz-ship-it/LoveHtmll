@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa de Crafteo</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+height:100vh;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle,#0f0f0f,#000);
+font-family:'Press Start 2P';
+color:white;
+}
+
+/* partículas ambiente */
+.particle{
+position:absolute;
+width:6px;
+height:6px;
+background:#3aa655;
+border-radius:50%;
+opacity:.4;
+animation:float linear infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(-10vh);opacity:0}
+20%{opacity:.8}
+100%{transform:translateY(110vh);opacity:0}
+}
+
+/* mesa */
+.table{
+width:420px;
+height:320px;
+background:linear-gradient(#3a2a1c,#1a120c);
+border:6px solid #2b1b10;
+box-shadow:0 0 40px rgba(0,0,0,.7);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+gap:20px;
+position:relative;
+}
+
+/* grid crafteo */
+.grid{
+display:grid;
+grid-template-columns:repeat(3,70px);
+gap:10px;
+}
+
+/* slots */
+.slot{
+width:70px;
+height:70px;
+background:#2a2a2a;
+border:2px solid #444;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:20px;
+cursor:pointer;
+transition:.2s;
+}
+
+.slot:hover{
+transform:scale(1.1);
+border-color:#3aa655;
+}
+
+/* resultado */
+.result{
+position:absolute;
+bottom:20px;
+opacity:0;
+transform:translateY(10px);
+transition:.6s;
+text-align:center;
+font-size:12px;
+}
+
+.result.show{
+opacity:1;
+transform:translateY(0);
+}
+
+/* glow crafting */
+.glow{
+position:absolute;
+width:500px;
+height:500px;
+background:radial-gradient(circle,rgba(58,166,85,.1),transparent);
+animation:pulse 4s infinite;
+}
+
+@keyframes pulse{
+0%,100%{transform:scale(1)}
+50%{transform:scale(1.2)}
+}
+
+/* item creado animación */
+.item{
+position:absolute;
+font-size:18px;
+animation:pop 1s ease-out forwards;
+}
+
+@keyframes pop{
+0%{transform:scale(1);opacity:1}
+100%{transform:translateY(-80px) scale(.3);opacity:0}
+}
+
+/* botón reset */
+.btn{
+padding:10px;
+border:none;
+cursor:pointer;
+font-family:inherit;
+background:#3aa655;
+font-size:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow"></div>
+
+<div class="table">
+
+<div class="grid">
+<div class="slot" onclick="craft('💚')">💚</div>
+<div class="slot" onclick="craft('❤️')">❤️</div>
+<div class="slot" onclick="craft('✨')">✨</div>
+<div class="slot" onclick="craft('💎')">💎</div>
+<div class="slot" onclick="craft('🔥')">🔥</div>
+<div class="slot" onclick="craft('⭐')">⭐</div>
+<div class="slot" onclick="craft('💛')">💛</div>
+<div class="slot" onclick="craft('🌿')">🌿</div>
+<div class="slot" onclick="craft('🪄')">🪄</div>
+</div>
+
+<button class="btn" onclick="resetCraft()">resetear mesa</button>
+
+<div class="result" id="result">
+resultado: nada todavía
+</div>
+
+</div>
+
+<script>
+
+/* ambiente */
+for(let i=0;i<40;i++){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=(3+Math.random()*5)+"s";
+  document.body.appendChild(p);
+}
+
+let items=[];
+
+function craft(item){
+
+  items.push(item);
+
+  const res=document.getElementById("result");
+  res.classList.add("show");
+
+  if(items.length===1){
+    res.innerText="combinando energía...";
+  }
+
+  if(items.length===2){
+    res.innerText="mezclando sentimientos...";
+  }
+
+  if(items.length>=3){
+    res.innerText="resultado: amor infinito desbloqueado 💖";
+
+    explode();
+  }
+}
+
+/* explosión visual */
+function explode(){
+
+  const center=document.querySelector(".table").getBoundingClientRect();
+
+  for(let i=0;i<30;i++){
+    const it=document.createElement("div");
+    it.className="item";
+
+    const icons=["💚","❤️","✨","💎","💛","⭐"];
+    it.innerText=icons[Math.floor(Math.random()*icons.length)];
+
+    const angle=Math.random()*Math.PI*2;
+    const dist=80+Math.random()*140;
+
+    it.style.setProperty("--x",Math.cos(angle)*dist+"px");
+    it.style.setProperty("--y",Math.sin(angle)*dist+"px");
+
+    it.style.left=center.left+200+"px";
+    it.style.top=center.top+150+"px";
+
+    document.body.appendChild(it);
+
+    setTimeout(()=>it.remove(),1000);
+  }
+
+}
+
+/* reset */
+function resetCraft(){
+items=[];
+document.getElementById("result").innerText="resultado: nada todavía";
+document.getElementById("result").classList.remove("show");
+}
+
+</script>
+
+</body>
+</html>
