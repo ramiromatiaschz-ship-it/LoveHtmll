@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LoveHTML - Catálogo</title>
+
+<style>
+body{
+margin:0;
+font-family:system-ui;
+background:#0b0b0f;
+color:white;
+overflow-x:hidden;
+}
+
+header{
+text-align:center;
+padding:50px 20px 10px;
+}
+
+h1{font-size:50px;margin:0;}
+
+.editor-btn{
+position:fixed;
+top:15px;
+right:15px;
+background:white;
+color:black;
+padding:10px 15px;
+border-radius:999px;
+text-decoration:none;
+font-weight:bold;
+z-index: 10;
+}
+
+.filters{
+display:flex;
+justify-content:center;
+gap:10px;
+flex-wrap:wrap;
+margin:20px;
+}
+
+.filters button{
+background:#1a1a1a;
+border:1px solid #333;
+color:white;
+padding:8px 14px;
+border-radius:999px;
+cursor:pointer;
+transition: .2s;
+}
+
+.filters button:hover {
+background: #2a2a2a;
+border-color: #555;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:15px;
+padding:20px;
+max-width:1100px;
+margin:auto;
+}
+
+.card{
+background:#151515;
+border:1px solid #2a2a2a;
+border-radius:18px;
+padding:15px;
+transition:.2s;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+min-height: 150px;
+}
+
+.card h2{
+font-size: 20px;
+margin: 0 0 15px 0;
+}
+
+.card-actions {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.card-actions a, .card-actions button {
+padding: 8px 12px;
+border-radius: 10px;
+text-decoration: none;
+font-weight: bold;
+font-size: 14px;
+transition: opacity .2s;
+border: none;
+cursor: pointer;
+font-family: inherit;
+}
+
+.btn-view {
+background: white;
+color: black;
+}
+
+.btn-download {
+background: #1d1d1d;
+color: white;
+border: 1px solid #333 !important;
+}
+
+.card-actions a:hover, .card-actions button:hover{
+opacity: 0.8;
+}
+
+.hidden{display:none !important;}
+</style>
+</head>
+
+<body>
+
+<a class="editor-btn" href="editor.html">✏️ Editor</a>
+
+<header>
+<h1>LoveHTML</h1>
+<p>Regalos web personalizados</p>
+</header>
+
+<div class="filters">
+<button onclick="filter('all')">Todo</button>
+<button onclick="filter('amor')">❤️ Amor</button>
+<button onclick="filter('minecraft')">🎮 Minecraft</button>
+<button onclick="filter('cumple')">🎂 Cumple</button>
+</div>
+
+<div class="grid" id="catalog-grid"></div>
+
+<script>
+const templates = [
+  // ❤️ AMOR
+  { title: "Carta Romántica", type: "amor", file: "templates/carta_romantica.html", name: "carta_romantica.html" },
+  { title: "Corazón Vivo", type: "amor", file: "templates/corazon_vivo.html", name: "corazon_vivo.html" },
+  { title: "Nuestra Galería", type: "amor", file: "templates/galeria_amor.html", name: "galeria_amor.html" },
+  { title: "Línea de Tiempo", type: "amor", file: "templates/linea_tiempo.html", name: "linea_tiempo.html" },
+  { title: "Razones por las que te Amo", type: "amor", file: "templates/razones_amor.html", name: "razones_amor.html" },
+  { title: "Poema Interactivo", type: "amor", file: "templates/poema.html", name: "poema.html" },
+  { title: "Cupones de Amor", type: "amor", file: "templates/cupones.html", name: "cupones.html" },
+  { title: "Playlist para Dos", type: "amor", file: "templates/playlist.html", name: "playlist.html" },
+  { title: "Aniversario Especial", type: "amor", file: "templates/aniversario.html", name: "aniversario.html" },
+  { title: "Mensaje Encriptado", type: "amor", file: "templates/mensaje_oculto.html", name: "mensaje_oculto.html" },
+
+  // 🎮 MINECRAFT
+  { title: "Minecraft Love", type: "minecraft", file: "templates/mc_love.html", name: "mc_love.html" },
+  { title: "Inventario de Amor", type: "minecraft", file: "templates/mc_inventario.html", name: "mc_inventario.html" },
+  { title: "Cofre Sorpresa", type: "minecraft", file: "templates/mc_cofre.html", name: "mc_cofre.html" },
+  { title: "Mundo Juntos", type: "minecraft", file: "templates/mc_mundo.html", name: "mc_mundo.html" },
+  { title: "Logro Desbloqueado", type: "minecraft", file: "templates/mc_logro.html", name: "mc_logro.html" },
+  { title: "Pixel Heart Art", type: "minecraft", file: "templates/mc_pixel.html", name: "mc_pixel.html" },
+  { title: "Libro Pluma Romántico", type: "minecraft", file: "templates/mc_libro.html", name: "mc_libro.html" },
+  { title: "Spawnpoint Compartido", type: "minecraft", file: "templates/mc_spawn.html", name: "mc_spawn.html" },
+  { title: "Crafteo Especial", type: "minecraft", file: "templates/mc_crafteo.html", name: "mc_crafteo.html" },
+  { title: "Skin Couple Showcase", type: "minecraft", file: "templates/mc_skins.html", name: "mc_skins.html" },
+
+  // 🎂 CUMPLE
+  { title: "Cumple Feliz", type: "cumple", file: "templates/cumple_feliz.html", name: "cumple_feliz.html" },
+  { title: "Invitación Virtual", type: "cumple", file: "templates/invitacion.html", name: "invitacion.html" },
+  { title: "Fábrica de Deseos", type: "cumple", file: "templates/deseos.html", name: "deseos.html" },
+  { title: "Cuenta Regresiva", type: "cumple", file: "templates/cuenta_regresiva.html", name: "cuenta_regresiva.html" },
+  { title: "Fiesta Sorpresa", type: "cumple", file: "templates/sorpresa.html", name: "sorpresa.html" },
+  { title: "Torta Interactiva", type: "cumple", file: "templates/torta.html", name: "torta.html" },
+  { title: "Tarjeta Globos", type: "cumple", file: "templates/globos.html", name: "globos.html" },
+  { title: "Álbum de Recuerdos", type: "cumple", file: "templates/album_cumple.html", name: "album_cumple.html" },
+  { title: "Felicitación Animada", type: "cumple", file: "templates/animacion_cumple.html", name: "animacion_cumple.html" },
+  { title: "Pase VIP de Cumpleaños", type: "cumple", file: "templates/pase_vip.html", name: "pase_vip.html" }
+];
+
+const grid = document.getElementById("catalog-grid");
+
+templates.forEach(template => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.setAttribute("data-type", template.type);
+
+  // Cambiamos el enlace de descarga por un botón que llama a la función forzarDescarga()
+  card.innerHTML = `
+    <h2>${template.title}</h2>
+    <div class="card-actions">
+      <a class="btn-view" href="${template.file}" target="_blank">👁️ Ver</a>
+      <button class="btn-download" onclick="forzarDescarga('${template.file}', '${template.name}')">📥 Descargar</button>
+    </div>
+  `;
+  
+  grid.appendChild(card);
+});
+
+// Función mágica para obligar al navegador a descargar el HTML sin abrirlo
+function forzarDescarga(url, nombreArchivo) {
+  fetch(url)
+    .then(response => {
+      if (!response.ok) throw new Error("Error al descargar el archivo");
+      return response.blob();
+    })
+    .then(blob => {
+      const urlBlob = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = urlBlob;
+      a.download = nombreArchivo;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(urlBlob);
+    })
+    .catch(err => {
+      console.error(err);
+      alert("No se pudo iniciar la descarga. Asegurate de que el archivo existe en la carpeta templates.");
+    });
+}
+
+function filter(type){
+  document.querySelectorAll(".card").forEach(c=>{
+    if(type==="all") c.classList.remove("hidden");
+    else c.classList.toggle("hidden", c.dataset.type !== type);
+  });
+}
+</script>
+
+</body>
+</html>

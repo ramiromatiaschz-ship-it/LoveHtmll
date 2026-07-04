@@ -1,0 +1,16 @@
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#090909;color:#fff;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:
+radial-gradient(circle at 20% 20%,rgba(255,255,255,.08),transparent 30%),
+radial-gradient(circle at 80% 80%,rgba(255,255,255,.05),transparent 35%),#090909}
+.wrap{position:relative;z-index:1}
+.hero{text-align:center;padding:70px 20px;animation:fade .8s}
+h1{font-size:64px}p{opacity:.8}
+input{margin-top:24px;width:min(700px,92%);padding:16px;border-radius:999px;border:1px solid #333;background:#181818;color:#fff}
+.chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:24px}.chips span{padding:10px 16px;border-radius:999px;background:#1d1d1d}
+.grid{max-width:1200px;margin:40px auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);border-radius:28px;padding:20px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-8px);box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.thumb{height:170px;border-radius:20px;background:linear-gradient(135deg,#444,#222);margin-bottom:16px;position:relative;overflow:hidden}
+.thumb:before{content:'';position:absolute;inset:-50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:shine 3s linear infinite}
+button{margin-top:14px;padding:12px 20px;border:none;border-radius:999px;background:#fff;color:#000;cursor:pointer}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1}}

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Editor iOS Final Pro</title>
+
+<!-- 💥 TODAS LAS FONTS BIEN CARGADAS -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=Pacifico&family=Montserrat:wght@300;600&family=Roboto:wght@300;500;700&family=Poppins:wght@300;500;700&family=Playfair+Display:wght@400;700&family=Raleway:wght@300;500;700&family=Oswald:wght@400;600&family=Nunito:wght@300;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+display:flex;
+height:100vh;
+font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;
+background:linear-gradient(135deg,#e9e9ee,#dcdce5);
+overflow:hidden;
+}
+
+/* PANEL */
+.panel{
+width:360px;
+padding:16px;
+display:flex;
+flex-direction:column;
+gap:10px;
+background:rgba(255,255,255,0.55);
+backdrop-filter: blur(20px);
+border-right:1px solid rgba(0,0,0,0.05);
+}
+
+input, select{
+padding:10px;
+border-radius:12px;
+border:1px solid rgba(0,0,0,0.1);
+background:rgba(255,255,255,0.85);
+outline:none;
+}
+
+/* BUTTONS */
+button{
+padding:10px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-weight:600;
+background:rgba(255,255,255,0.9);
+box-shadow:0 6px 18px rgba(0,0,0,0.08);
+transition:.2s;
+}
+
+button:hover{
+transform:translateY(-2px);
+}
+
+/* CANVAS */
+.wrap{
+flex:1;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(180deg,#f5f6fa,#e9ebf3);
+}
+
+#canvas{
+width:900px;
+height:600px;
+background:rgba(255,255,255,0.7);
+backdrop-filter: blur(10px);
+border-radius:24px;
+box-shadow:0 20px 60px rgba(0,0,0,0.15);
+position:relative;
+overflow:hidden;
+}
+
+/* GRID */
+#canvas::before{
+content:"";
+position:absolute;
+inset:0;
+background-image:
+linear-gradient(to right, rgba(0,0,0,0.04) 1px, transparent 1px),
+linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px);
+background-size:24px 24px;
+pointer-events:none;
+}
+
+/* ELEMENTOS */
+.element{
+position:absolute;
+cursor:grab;
+user-select:none;
+}
+
+.selected{
+outline:2px solid #4da3ff;
+}
+
+.handle{
+width:10px;
+height:10px;
+background:white;
+position:absolute;
+right:-5px;
+bottom:-5px;
+cursor:nwse-resize;
+}
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+
+<h3>Editor LoveHtml
+
+<input id="text" placeholder="Texto">
+
+<!-- 🎨 FONTS -->
+<select id="font">
+<option>Inter</option>
+<option>Roboto</option>
+<option>Poppins</option>
+<option>Montserrat</option>
+<option>Playfair Display</option>
+<option>Pacifico</option>
+<option>Raleway</option>
+<option>Oswald</option>
+<option>Nunito</option>
+<option>Bebas Neue</option>
+</select>
+
+<input type="color" id="color" value="#000000">
+<input type="range" id="size" min="10" max="120" value="40">
+<input type="range" id="rotate" min="0" max="360" value="0">
+
+<button onclick="addText()">Agregar texto</button>
+
+<hr>
+
+<input type="file" id="img">
+
+<hr>
+
+<button onclick="bringFront()">↑ Adelante</button>
+<button onclick="sendBack()">↓ Atrás</button>
+<button onclick="duplicate()">Duplicar</button>
+<button onclick="toggleDelete()">🧹 Borrar</button>
+<button onclick="download()">Exportar</button>
+
+</div>
+
+<div class="wrap">
+<div id="canvas"></div>
+</div>
+
+<script>
+
+const canvas=document.getElementById("canvas");
+
+let selected=null;
+let deleteMode=false;
+let z=1;
+let snap=20;
+
+/* SNAP */
+function snapVal(v){
+return Math.round(v/snap)*snap;
+}
+
+/* SELECT */
+function select(el){
+document.querySelectorAll(".element").forEach(e=>e.classList.remove("selected"));
+selected=el;
+el.classList.add("selected");
+}
+
+/* =========================
+   TEXT
+========================= */
+function addText(){
+
+const el=document.createElement("div");
+el.className="element";
+
+el.innerText=text.value||"Texto";
+
+el.style.left="100px";
+el.style.top="100px";
+el.style.fontSize=size.value+"px";
+el.style.color=color.value;
+el.style.fontFamily=font.value;
+el.style.transform=`rotate(${rotate.value}deg)`;
+
+make(el);
+canvas.appendChild(el);
+select(el);
+}
+
+/* =========================
+   IMAGE
+========================= */
+img.onchange=(e)=>{
+const r=new FileReader();
+
+r.onload=()=>{
+const i=document.createElement("img");
+i.className="element";
+
+i.src=r.result;
+i.style.width="200px";
+i.style.left="150px";
+i.style.top="150px";
+
+make(i);
+canvas.appendChild(i);
+select(i);
+};
+
+r.readAsDataURL(e.target.files[0]);
+};
+
+/* =========================
+   DRAG + RESIZE
+========================= */
+function make(el){
+
+let drag=false,ox=0,oy=0;
+
+el.addEventListener("mousedown",(e)=>{
+
+if(deleteMode){
+el.remove();
+return;
+}
+
+select(el);
+
+drag=true;
+
+const r=el.getBoundingClientRect();
+const c=canvas.getBoundingClientRect();
+
+ox=e.clientX-r.left;
+oy=e.clientY-r.top;
+
+el.style.zIndex=++z;
+});
+
+document.addEventListener("mousemove",(e)=>{
+if(!drag||!selected||selected!==el)return;
+
+const c=canvas.getBoundingClientRect();
+
+let x=e.clientX-c.left-ox;
+let y=e.clientY-c.top-oy;
+
+el.style.left=snapVal(x)+"px";
+el.style.top=snapVal(y)+"px";
+});
+
+document.addEventListener("mouseup",()=>drag=false);
+
+/* resize */
+const h=document.createElement("div");
+h.className="handle";
+el.appendChild(h);
+
+let resizing=false;
+
+h.addEventListener("mousedown",(e)=>{
+resizing=true;
+e.stopPropagation();
+});
+
+document.addEventListener("mousemove",(e)=>{
+if(!resizing||selected!==el)return;
+
+const r=el.getBoundingClientRect();
+
+el.style.width=(e.clientX-r.left)+"px";
+el.style.height=(e.clientY-r.top)+"px";
+});
+
+document.addEventListener("mouseup",()=>resizing=false);
+}
+
+/* =========================
+   CAPAS
+========================= */
+function bringFront(){
+if(selected) selected.style.zIndex=++z;
+}
+
+function sendBack(){
+if(selected) selected.style.zIndex=1;
+}
+
+/* =========================
+   DUPLICATE
+========================= */
+function duplicate(){
+if(!selected)return;
+
+const c=selected.cloneNode(true);
+c.style.left=(parseInt(selected.style.left)+20)+"px";
+c.style.top=(parseInt(selected.style.top)+20)+"px";
+
+make(c);
+canvas.appendChild(c);
+}
+
+/* =========================
+   DELETE MODE
+========================= */
+function toggleDelete(){
+deleteMode=!deleteMode;
+}
+
+/* =========================
+   EXPORT CON FONTS
+========================= */
+function download(){
+
+const fontsUsed=new Set();
+
+document.querySelectorAll(".element").forEach(el=>{
+if(el.style.fontFamily) fontsUsed.add(el.style.fontFamily);
+});
+
+let fontsLink=`<link href="https://fonts.googleapis.com/css2?`;
+
+fontsUsed.forEach(f=>{
+fontsLink+=`family=${f.replace(/ /g,'+')}&`;
+});
+
+fontsLink+=`display=swap" rel="stylesheet">`;
+
+const html=`
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+${fontsLink}
+<style>
+body{margin:0;background:#fff}
+#wrap{position:relative;width:900px;height:600px}
+.element{position:absolute}
+</style>
+</head>
+<body>
+<div id="wrap">
+${canvas.innerHTML}
+</div>
+</body>
+</html>
+`;
+
+const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([html]));
+a.download="design.html";
+a.click();
+}
+
+</script>
+
+</body>
+</html>
